@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Transformation — MENA Talent Pool Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #1a1a18; --ink2: #4a4a46; --ink3: #8a8a84;
+    --paper: #f7f6f2; --white: #ffffff; --border: #e2e1da;
+    --sc: #1D9E75; --sc-light: #E1F5EE;
+    --mg: #185FA5; --mg-light: #E6F1FB;
+    --ad: #BA7517; --ad-light: #FAEEDA;
+    --radius: 12px; --radius-sm: 8px;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--paper); color: var(--ink); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  .page { max-width: 1100px; margin: 0 auto; padding: 48px 40px 80px; }
+
+  .header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 28px; border-bottom: 1.5px solid var(--ink); margin-bottom: 36px; }
+  .eyebrow { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: var(--ink3); text-transform: uppercase; margin-bottom: 8px; }
+  .title { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 400; line-height: 1.15; }
+  .subtitle { font-size: 14px; color: var(--ink2); margin-top: 6px; }
+  .header-right { text-align: right; padding-top: 4px; }
+  .meta-row { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--ink3); margin-bottom: 4px; }
+  .criteria-pills { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; margin-top: 10px; }
+  .pill { font-size: 11px; padding: 3px 10px; border-radius: 20px; border: 1px solid var(--border); color: var(--ink2); background: var(--white); }
+
+  .section-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink3); margin-bottom: 14px; }
+
+  .role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 36px; }
+  .role-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; position: relative; overflow: hidden; }
+  .role-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .role-card.sc::before { background: var(--sc); }
+  .role-card.mg::before { background: var(--mg); }
+  .role-card.ad::before { background: var(--ad); }
+  .role-name { font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
+  .role-name.sc { color: var(--sc); } .role-name.mg { color: var(--mg); } .role-name.ad { color: var(--ad); }
+  .role-exp { font-size: 11px; color: var(--ink3); margin-bottom: 16px; }
+  .pool-number { font-family: 'DM Mono', monospace; font-size: 34px; font-weight: 500; line-height: 1; color: var(--ink); margin-bottom: 4px; }
+  .pool-label { font-size: 11px; color: var(--ink3); margin-bottom: 16px; }
+  .role-divider { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+  .role-stat-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .role-stat-label { font-size: 11px; color: var(--ink3); }
+  .role-stat-val { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; color: var(--ink); }
+  .difficulty { font-size: 10px; padding: 3px 8px; border-radius: 20px; font-weight: 500; margin-top: 6px; display: inline-block; }
+  .diff-easy { background: var(--sc-light); color: #085041; }
+  .diff-med { background: var(--mg-light); color: #0C447C; }
+  .diff-hard { background: var(--ad-light); color: #633806; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 36px; }
+  .chart-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .chart-title { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 4px; }
+  .chart-subtitle { font-size: 11px; color: var(--ink3); margin-bottom: 18px; }
+  .legend { display: flex; gap: 20px; margin-bottom: 14px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink2); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  .funnel-table { width: 100%; border-collapse: collapse; margin-bottom: 36px; }
+  .funnel-table thead tr { border-bottom: 1.5px solid var(--ink); }
+  .funnel-table th { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink3); padding: 8px 12px; text-align: left; font-weight: 400; }
+  .funnel-table td { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .funnel-table td.num { font-family: 'DM Mono', monospace; font-size: 12px; text-align: right; color: var(--ink2); }
+  .funnel-table td.stage-label { font-size: 12px; color: var(--ink2); }
+  .funnel-table tr:last-child td { border-bottom: 1.5px solid var(--ink); font-weight: 500; color: var(--ink); }
+  .funnel-table tr:last-child td.num { color: var(--ink); }
+  .sbar { height: 8px; border-radius: 4px; display: inline-block; }
+
+  .geo-table { width: 100%; border-collapse: collapse; margin-bottom: 36px; }
+  .geo-table thead tr { border-bottom: 1.5px solid var(--ink); }
+  .geo-table th { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink3); padding: 8px 12px; text-align: left; font-weight: 400; }
+  .geo-table td { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid var(--border); }
+  .gn { font-family: 'DM Mono', monospace; font-size: 12px; text-align: right; }
+  .gn.sc { color: var(--sc); } .gn.mg { color: var(--mg); } .gn.ad { color: var(--ad); }
+
+  .insights-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 36px; }
+  .insight-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+  .insight-role { font-size: 10px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px; }
+  .insight-role.sc { color: var(--sc); } .insight-role.mg { color: var(--mg); } .insight-role.ad { color: var(--ad); }
+  .insight-heading { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 6px; }
+  .insight-body { font-size: 12px; color: var(--ink2); line-height: 1.6; }
+  .insight-tip { margin-top: 10px; padding: 8px 10px; border-radius: var(--radius-sm); font-size: 11px; line-height: 1.5; }
+  .insight-tip.sc { background: var(--sc-light); color: #085041; }
+  .insight-tip.mg { background: var(--mg-light); color: #0C447C; }
+  .insight-tip.ad { background: var(--ad-light); color: #633806; }
+
+  .funnel-step { padding: 8px 10px; margin-bottom: 2px; }
+  .funnel-step.final { padding: 12px 14px; margin-top: 4px; }
+  .funnel-bar-wrap { height: 6px; background: var(--border); border-radius: 3px; margin-bottom: 6px; overflow: hidden; }
+  .funnel-fill { height: 100%; border-radius: 3px; min-width: 2px; }
+  .funnel-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .funnel-stage { font-size: 11px; color: var(--ink3); line-height: 1.4; }
+  .funnel-n { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; white-space: nowrap; }
+  .funnel-arrow { font-size: 10px; color: var(--ink3); padding: 5px 10px; margin: 2px 0; border-left: 2px solid; margin-left: 10px; line-height: 1.4; }
+
+  .footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: flex-start; }
+  .footer-note { font-size: 10px; color: var(--ink3); line-height: 1.7; max-width: 600px; }
+  .footer-date { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--ink3); white-space: nowrap; }
+
+  @media print { body { background: white; } .page { padding: 24px 32px; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="eyebrow">Four Principles Management Consulting &nbsp;·&nbsp; Talent Acquisition</div>
+      <div class="title">MENA Digital Transformation<br>Talent Pool Analysis</div>
+      <div class="subtitle">Market sizing across three roles — Riyadh, Arabic-speaking, DT consulting background</div>
+    </div>
+    <div class="header-right">
+      <div class="meta-row">Prepared: April 2026</div>
+      <div class="meta-row">Region: MENA / GCC</div>
+      <div class="meta-row">Base location: Riyadh, KSA</div>
+      <div class="criteria-pills">
+        <span class="pill">Arabic speaker</span>
+        <span class="pill">DT consulting background</span>
+        <span class="pill">No travel required</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Executive Summary -->
+  <div style="background:var(--ink);border-radius:var(--radius);padding:28px 32px;margin-bottom:36px;">
+    <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:#8a8a84;margin-bottom:12px;">Executive Summary</div>
+    <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:400;line-height:1.4;margin-bottom:20px;color:#f7f6f2;">
+      The MENA DT consulting talent pool appears large at first glance — but three hard, quantifiable filters reduce it to a clearly defined addressable universe per role. Relocation willingness is deliberately excluded: it cannot be measured from market data and must be assessed candidate by candidate.
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:rgba(255,255,255,0.08);border-radius:8px;overflow:hidden;margin-bottom:20px;">
+      <div style="background:#1a1a18;padding:16px 18px;">
+        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:#8a8a84;margin-bottom:8px;">Filter 1 — DT specialisation</div>
+        <div style="font-size:12px;color:#c2c0b6;line-height:1.65;">Only <strong style="color:#f7f6f2;">25–30%</strong> of MENA consultants work in Digital Transformation. The majority practice strategy, finance, HR, or operations advisory — none of which qualify for these roles.</div>
+      </div>
+      <div style="background:#1a1a18;padding:16px 18px;">
+        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:#8a8a84;margin-bottom:8px;">Filter 2 — Grade &amp; experience</div>
+        <div style="font-size:12px;color:#c2c0b6;line-height:1.65;">Consulting pyramids are thin at senior levels. SCs represent <strong style="color:#f7f6f2;">~28%</strong> of total headcount; Managers <strong style="color:#f7f6f2;">~18%</strong>; Associate Directors <strong style="color:#f7f6f2;">~10%</strong>. Most consultants simply have not reached the required experience bar.</div>
+      </div>
+      <div style="background:#1a1a18;padding:16px 18px;">
+        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:#8a8a84;margin-bottom:8px;">Filter 3 — Arabic fluency</div>
+        <div style="font-size:12px;color:#c2c0b6;line-height:1.65;">A significant share of mid-to-senior DT consultants in MENA are non-Arabic-speaking expats — from India, the UK, and France. This single filter removes a further <strong style="color:#f7f6f2;">40–45%</strong> of an otherwise qualified pool. It is the sharpest cut.</div>
+      </div>
+    </div>
+    <div style="background:rgba(255,255,255,0.06);border-radius:8px;border-left:3px solid #5a5a54;padding:14px 18px;">
+      <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:#8a8a84;margin-bottom:6px;">On Riyadh relocation</div>
+      <div style="font-size:12px;color:#c2c0b6;line-height:1.7;">Relocation willingness is <strong style="color:#f7f6f2;">not included as a filter</strong> in this analysis. No market dataset captures the proportion of Arabic-speaking DT consultants who would relocate to Riyadh — any figure would be an assumption, not a measurement. The numbers in this report represent the <em style="color:#f7f6f2;">total addressable universe</em>: candidates who qualify on paper. Whether they are open to Riyadh depends on family situation, compensation, career stage, nationality, and timing — all assessed per individual during sourcing.</div>
+    </div>
+  </div>
+
+  <!-- Visual Funnels -->
+  <div class="section-label">Quantifiable filtering funnel — three hard criteria applied per role</div>
+  <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:28px 32px;margin-bottom:36px;">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:32px;">
+
+      <div>
+        <div style="font-size:11px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;color:var(--sc);margin-bottom:18px;">Senior Consultant</div>
+        <div class="funnel-step">
+          <div class="funnel-bar-wrap"><div class="funnel-fill" style="width:100%;background:var(--sc);"></div></div>
+          <div class="funnel-row"><span class="funnel-stage">All MENA consultants</span><span class="funnel-n" style="color:var(--sc);">~24,000</span></div>
+        </div>
+        <div class="funnel-arrow" style="border-color:var(--sc);">Filter 1: DT specialisation — 27.5%</div>
+        <div class="funnel-step">
+          <div class="funnel-bar-wrap"><div class="funnel-fill" style="width:28%;background:var(--sc);opacity:.8;"></div></div>
+          <div class="funnel-row"><span class="funnel-stage">DT consultants (all levels)</span><span class="funnel-n" style="color:var(--sc);">~6,500</span></div>
+        </div>
+        <div class="funnel-arrow" style="border-color:var(--sc);">Filter 2: SC grade, 3+ yrs — 28%</div>
+        <div class="funnel-step">
+          <div class="funnel-bar-wrap"><div class="funnel-fill" style="width:8%;background:var(--sc);opacity:.65;"></div></div>
+          <div class="funnel-row"><span class="funnel-stage">DT Senior Consultants in MENA</span><span class="funnel-n" style="color:var(--sc);">~1,800</span></div>
+        </div>
+        <div class="funnel-arrow" style="border-color:var(--sc);">Filter 3: Arabic speaker — 58%</div>
+        <div class="funnel-step final" style="border:1.5px solid var(--sc);border-radius:8px;">
+          <div class="funnel-bar-wrap"><div class="funnel-fill" style="width:4.4%;background:var(--sc);"></div></div>
+          <div class="funnel-row">
+            <span class="funnel-stage" style="font-weight:500;color:var(--ink);">Total addressable universe</span>
+            <span class="funnel-n" style="color:var(--sc);font-size:17px;">850–1,250</span>
+          </div>
+          <div style="font-size:10px;color:var(--ink3);margin-top:4px;">~4.4% of the starting base · relocation not assumed</div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:11px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;color:var(--mg);margin-bottom:18px;">Manager</div>
+        <div class="funnel-step">
+          <div class="funnel-bar-wrap"><div class="funnel-fill" style="width:100%;background:var(--mg);"></div></div>
+          <div class="funnel-row"><span class="funnel-stage">All MENA consultants</span><span class="funnel-n" style="color:var(--mg);">~24,000</span></div>
+        </div>
+        <div class="funnel-arrow" style="border-color:var(--mg);">Filter 1: DT specialisation — 27.5%</div>
+        <div class="funnel-step">
+          <div class="funnel-bar-wrap"><div class="funnel-fill" style="width:28%;background:var(--mg);opacity:.8;"></div></div>
+          <div class="funnel-row"><span class="funnel-stage">DT consultants (all levels)</span><span class="funnel-n" style="color:var(--mg);">~6,500</span></div>
+        </div>
+        <div class="funnel-arrow" style="border-color:var(--mg);">Filter 2: Manager grade, 5+ yrs — 18%</div>
+        <div class="funnel-step">
+          <div class="funnel-bar-wrap"><div class="funnel-fill" style="width:5%;background:var(--mg);opacity:.65;"></div></div>
+          <div class="funnel-row"><span class="funnel-stage">DT Managers in MENA</span><span class="funnel-n" style="color:var(--mg);">~1,150</span></div>
+        </div>
+        <div class="funnel-arrow" style="border-color:var(--mg);">Filter 3: Arabic speaker — 57%</div>
+        <div class="funnel-step final" style="border:1.5px solid var(--mg);border-radius:8px;">
+          <div class="funnel-bar-wrap"><div class="funnel-fill" style="width:2.7%;background:var(--mg);"></div></div>
+          <div class="funnel-row">
+            <span class="funnel-stage" style="font-weight:500;color:var(--ink);">Total addressable universe</span>
+            <span class="funnel-n" style="color:var(--mg);font-size:17px;">500–800</span>
+          </div>
+          <div style="font-size:10px;color:var(--ink3);margin-top:4px;">~2.7% of the starting base · relocation not assumed</div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:11px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;color:var(--ad);margin-bottom:18px;">Associate Director</div>
+        <div class="funnel-step">
+          <div class="funnel-bar-wrap"><div class="funnel-fill" style="width:100%;background:var(--ad);"></div></div>
+          <div class="funnel-row"><span class="funnel-stage">All MENA consultants</span><span class="funnel-n" style="color:var(--ad);">~24,000</span></div>
+        </div>
+        <div class="funnel-arrow" style="border-color:var(--ad);">Filter 1: DT specialisation — 27.5%</div>
+        <div class="funnel-step">
+          <div class="funnel-bar-wrap"><div class="funnel-fill" style="width:28%;background:var(--ad);opacity:.8;"></div></div>
+          <div class="funnel-row"><span class="funnel-stage">DT consultants (all levels)</span><span class="funnel-n" style="color:var(--ad);">~6,500</span></div>
+        </div>
+        <div class="funnel-arrow" style="border-color:var(--ad);">Filter 2: AD grade, 7+ yrs — 10%</div>
+        <div class="funnel-step">
+          <div class="funnel-bar-wrap"><div class="funnel-fill" style="width:2.7%;background:var(--ad);opacity:.65;"></div></div>
+          <div class="funnel-row"><span class="funnel-stage">DT Associate Directors in MENA</span><span class="funnel-n" style="color:var(--ad);">~650</span></div>
+        </div>
+        <div class="funnel-arrow" style="border-color:var(--ad);">Filter 3: Arabic speaker — 57%</div>
+        <div class="funnel-step final" style="border:1.5px solid var(--ad);border-radius:8px;">
+          <div class="funnel-bar-wrap"><div class="funnel-fill" style="width:1.6%;background:var(--ad);"></div></div>
+          <div class="funnel-row">
+            <span class="funnel-stage" style="font-weight:500;color:var(--ink);">Total addressable universe</span>
+            <span class="funnel-n" style="color:var(--ad);font-size:17px;">270–500</span>
+          </div>
+          <div style="font-size:10px;color:var(--ink3);margin-top:4px;">~1.6% of the starting base · relocation not assumed</div>
+        </div>
+      </div>
+
+    </div>
+    <div style="margin-top:24px;padding-top:18px;border-top:1px solid var(--border);font-size:12px;color:var(--ink3);line-height:1.7;">
+      <strong style="color:var(--ink2);">Why the Arabic filter matters most:</strong> A large proportion of mid-to-senior DT consultants across MENA are non-Arabic-speaking expatriates — particularly where international firms have historically imported talent from South Asia, the UK, and France. Applying this requirement removes approximately 40–45% of an otherwise qualified pool and is the single hardest constraint to relax without changing the role requirement itself.
+    </div>
+  </div>
+
+  <!-- Role cards -->
+  <div class="section-label">Role overview — total addressable universe (3 quantifiable filters applied)</div>
+  <div class="role-grid">
+
+    <div class="role-card sc">
+      <div class="role-name sc">Senior Consultant</div>
+      <div class="role-exp">3+ years &nbsp;·&nbsp; DT consulting &nbsp;·&nbsp; Arabic speaker</div>
+      <div class="pool-number">850–1,250</div>
+      <div class="pool-label">Total addressable universe (MENA)</div>
+      <hr class="role-divider">
+      <div class="role-stat-row">
+        <span class="role-stat-label">Before Arabic filter</span>
+        <span class="role-stat-val">~1,800</span>
+      </div>
+      <div class="role-stat-row">
+        <span class="role-stat-label">Est. actively exploring moves</span>
+        <span class="role-stat-val">15–20%</span>
+      </div>
+      <div class="role-stat-row">
+        <span class="role-stat-label">Est. time to hire (Riyadh role)</span>
+        <span class="role-stat-val">45–60 days</span>
+      </div>
+      <div><span class="difficulty diff-easy">Moderate difficulty</span></div>
+    </div>
+
+    <div class="role-card mg">
+      <div class="role-name mg">Manager</div>
+      <div class="role-exp">5+ years &nbsp;·&nbsp; DT consulting &nbsp;·&nbsp; Arabic speaker</div>
+      <div class="pool-number">500–800</div>
+      <div class="pool-label">Total addressable universe (MENA)</div>
+      <hr class="role-divider">
+      <div class="role-stat-row">
+        <span class="role-stat-label">Before Arabic filter</span>
+        <span class="role-stat-val">~1,150</span>
+      </div>
+      <div class="role-stat-row">
+        <span class="role-stat-label">Est. actively exploring moves</span>
+        <span class="role-stat-val">15–20%</span>
+      </div>
+      <div class="role-stat-row">
+        <span class="role-stat-label">Est. time to hire (Riyadh role)</span>
+        <span class="role-stat-val">60–75 days</span>
+      </div>
+      <div><span class="difficulty diff-med">High difficulty</span></div>
+    </div>
+
+    <div class="role-card ad">
+      <div class="role-name ad">Associate Director</div>
+      <div class="role-exp">7+ years &nbsp;·&nbsp; DT consulting &nbsp;·&nbsp; Arabic speaker</div>
+      <div class="pool-number">270–500</div>
+      <div class="pool-label">Total addressable universe (MENA)</div>
+      <hr class="role-divider">
+      <div class="role-stat-row">
+        <span class="role-stat-label">Before Arabic filter</span>
+        <span class="role-stat-val">~650</span>
+      </div>
+      <div class="role-stat-row">
+        <span class="role-stat-label">Est. actively exploring moves</span>
+        <span class="role-stat-val">10–15%</span>
+      </div>
+      <div class="role-stat-row">
+        <span class="role-stat-label">Est. time to hire (Riyadh role)</span>
+        <span class="role-stat-val">75–90 days</span>
+      </div>
+      <div><span class="difficulty diff-hard">Very high difficulty</span></div>
+    </div>
+
+  </div>
+
+  <!-- Charts -->
+  <div class="two-col">
+    <div class="chart-card">
+      <div class="chart-title">Total addressable universe by role</div>
+      <div class="chart-subtitle">Midpoint of range — 3 filters applied, relocation not assumed</div>
+      <div class="legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#1D9E75"></span>Senior Consultant</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#185FA5"></span>Manager</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#BA7517"></span>Assoc. Director</span>
+      </div>
+      <div style="position:relative;height:200px;"><canvas id="poolChart" role="img" aria-label="Bar chart: SC 1050, Manager 650, AD 385">SC 1050, Manager 650, AD 385</canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Addressable universe vs estimated active movers</div>
+      <div class="chart-subtitle">Active = estimated % open to a move at any given time (not Riyadh-specific)</div>
+      <div class="legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#1D9E75;opacity:.3"></span>Total addressable</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#1D9E75"></span>Est. active movers</span>
+      </div>
+      <div style="position:relative;height:200px;"><canvas id="activeChart" role="img" aria-label="Total vs active per role">Total vs active</canvas></div>
+    </div>
+  </div>
+
+  <!-- Funnel table -->
+  <div class="section-label">Funnel breakdown — step by step across all three roles</div>
+  <table class="funnel-table">
+    <thead>
+      <tr>
+        <th style="width:34%">Stage</th>
+        <th style="width:12%;text-align:right">SC</th>
+        <th style="width:9%"></th>
+        <th style="width:12%;text-align:right">Manager</th>
+        <th style="width:9%"></th>
+        <th style="width:12%;text-align:right">Assoc. Director</th>
+        <th style="width:12%"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="stage-label">All MENA management consultants</td>
+        <td class="num">~24,000</td><td><div class="sbar" style="background:#1D9E75;width:100%;height:8px;"></div></td>
+        <td class="num">~24,000</td><td><div class="sbar" style="background:#185FA5;width:100%;height:8px;"></div></td>
+        <td class="num">~24,000</td><td><div class="sbar" style="background:#BA7517;width:100%;height:8px;"></div></td>
+      </tr>
+      <tr>
+        <td class="stage-label">DT-focused (Filter 1: ~27.5%)</td>
+        <td class="num">~6,500</td><td><div class="sbar" style="background:#1D9E75;width:28%;height:8px;"></div></td>
+        <td class="num">~6,500</td><td><div class="sbar" style="background:#185FA5;width:28%;height:8px;"></div></td>
+        <td class="num">~6,500</td><td><div class="sbar" style="background:#BA7517;width:28%;height:8px;"></div></td>
+      </tr>
+      <tr>
+        <td class="stage-label">Grade filter (Filter 2: SC 28% / Mgr 18% / AD 10%)</td>
+        <td class="num">~1,800</td><td><div class="sbar" style="background:#1D9E75;width:20%;height:8px;"></div></td>
+        <td class="num">~1,150</td><td><div class="sbar" style="background:#185FA5;width:13%;height:8px;"></div></td>
+        <td class="num">~650</td><td><div class="sbar" style="background:#BA7517;width:7%;height:8px;"></div></td>
+      </tr>
+      <tr>
+        <td class="stage-label">Arabic speaker (Filter 3: ~57–58%) — total addressable universe</td>
+        <td class="num">850–1,250</td><td><div class="sbar" style="background:#1D9E75;width:11%;height:8px;"></div></td>
+        <td class="num">500–800</td><td><div class="sbar" style="background:#185FA5;width:7%;height:8px;"></div></td>
+        <td class="num">270–500</td><td><div class="sbar" style="background:#BA7517;width:4%;height:8px;"></div></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Geography -->
+  <div class="section-label">Geography — where the addressable universe is concentrated</div>
+  <table class="geo-table">
+    <thead>
+      <tr>
+        <th style="width:18%">Market</th>
+        <th style="width:18%;text-align:right">Senior Consultant</th>
+        <th style="width:18%;text-align:right">Manager</th>
+        <th style="width:18%;text-align:right">Assoc. Director</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="font-weight:500">Saudi Arabia</td>
+        <td class="gn sc">~350–500</td><td class="gn mg">~200–300</td><td class="gn ad">~100–180</td>
+        <td style="font-size:11px;color:var(--ink3);">Big 4, Elm, stc, Solutions by stc. Largest market (51% of MEA revenue). Many already Riyadh-based — shortest sourcing path.</td>
+      </tr>
+      <tr>
+        <td style="font-weight:500">UAE</td>
+        <td class="gn sc">~280–420</td><td class="gn mg">~160–260</td><td class="gn ad">~90–170</td>
+        <td style="font-size:11px;color:var(--ink3);">Richest single market for outreach. Large Arabic-speaking cohort across Accenture, Deloitte, BCG, McKinsey Dubai offices. KSA mobility historically higher here — but still individual-dependent.</td>
+      </tr>
+      <tr>
+        <td style="font-weight:500">Egypt</td>
+        <td class="gn sc">~130–200</td><td class="gn mg">~80–130</td><td class="gn ad">~45–80</td>
+        <td style="font-size:11px;color:var(--ink3);">EY Cairo, IBM, Capgemini. Strong Arabic-speaking DT talent base. KSA salary premium is a significant pull factor at all three levels.</td>
+      </tr>
+      <tr>
+        <td style="font-weight:500">Levant (Jordan, Lebanon)</td>
+        <td class="gn sc">~90–130</td><td class="gn mg">~60–110</td><td class="gn ad">~35–70</td>
+        <td style="font-size:11px;color:var(--ink3);">PwC, Deloitte Levant, local boutiques. Strong analytical talent. Lebanese and Jordanian diaspora often pre-positioned in UAE — shortening the path to KSA engagement.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Geography chart -->
+  <div class="chart-card" style="margin-bottom:36px;">
+    <div class="chart-title">Addressable universe by geography and role (midpoints)</div>
+    <div class="chart-subtitle">Estimated distribution — relocation willingness not factored in</div>
+    <div class="legend">
+      <span class="legend-item"><span class="legend-dot" style="background:#1D9E75"></span>Senior Consultant</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#185FA5"></span>Manager</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#BA7517"></span>Assoc. Director</span>
+    </div>
+    <div style="position:relative;height:220px;"><canvas id="geoChart" role="img" aria-label="Grouped bar by geography and role">Geography by role</canvas></div>
+  </div>
+
+  <!-- Sourcing insights -->
+  <div class="section-label">Sourcing strategy — role by role</div>
+  <div class="insights-grid">
+    <div class="insight-card">
+      <div class="insight-role sc">Senior Consultant</div>
+      <div class="insight-heading">Largest pool, most competitive market</div>
+      <div class="insight-body">SC is the most-posted grade across Big 4 and boutique DT firms in KSA. Vision 2030 projects have driven sustained SC-level demand from EY, Deloitte, McKinsey, Elm, and stc digital arms — making this the most contested tier despite its larger universe size.</div>
+      <div class="insight-tip sc">Target consultants at the 3–4 year mark at Big 4 / Accenture in UAE or Egypt who are awaiting promotion. High ambition, maximum mobility. No-travel-required resonates strongly at this level.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-role mg">Manager</div>
+      <div class="insight-heading">Supply-demand gap is sharpest here</div>
+      <div class="insight-body">Demand for bilingual Arabic-English DT managers outpaces supply by ~30% across the GCC, pushing compensation 20% above global peers. Extended timelines and fast counter-offers should be expected. Job boards are insufficient — direct sourcing is essential.</div>
+      <div class="insight-tip mg">LinkedIn outreach combined with referral sourcing from existing KSA client and project networks significantly outperforms job postings at this level. Warm introductions convert at 3–4x the rate of cold outreach.</div>
+    </div>
+    <div class="insight-card">
+      <div class="insight-role ad">Associate Director</div>
+      <div class="insight-heading">Entirely passive — headhunt only</div>
+      <div class="insight-body">Many strong Arabic-speaking ADs have transitioned in-house to CDO/VP DT roles at Saudi corporates and government entities. Those remaining in consulting are typically equity-tracked and require significant comp differentiation to engage.</div>
+      <div class="insight-tip ad">No-travel-required is the clearest differentiator at this level — lead with it. Focus on UAE-based ADs at Accenture, Deloitte, and BCG who hold KSA client exposure but have not yet relocated.</div>
+    </div>
+  </div>
+
+  <!-- Methodology -->
+  <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;margin-bottom:36px;">
+    <div class="section-label" style="margin-bottom:12px;">Methodology, data sources &amp; limitations</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;font-size:12px;color:var(--ink2);line-height:1.7;">
+      <div>
+        <div style="font-weight:500;color:var(--ink);margin-bottom:4px;">Base estimate</div>
+        GCC consulting market ~$6B (2024) divided by average revenue-per-consultant of ~$250K gives a total MENA headcount base of ~24,000. DT is estimated at 25–30% of total practice mix, consistent with MEA DT consulting market data ($14.8B, 2023; 26% CAGR — TechSci Research).
+      </div>
+      <div>
+        <div style="font-weight:500;color:var(--ink);margin-bottom:4px;">Grade &amp; Arabic filters</div>
+        Pyramid proportions: SC ~28% of headcount, Manager ~18%, AD ~10% (standard consulting firm structure). Arabic-speaker rate estimated at ~57–58% — reflecting the proportion of Arabic-native nationals relative to expat DT talent across MENA, informed by GCC workforce demographics and LinkedIn talent data.
+      </div>
+      <div>
+        <div style="font-weight:500;color:var(--ink);margin-bottom:4px;">What is and is not quantified</div>
+        Three filters are applied as quantified estimates: DT specialisation, grade/experience, and Arabic fluency. <strong>Relocation willingness is explicitly excluded</strong> — no market dataset supports a reliable estimate for this variable. All figures are indicative ranges; no single public source tracks this headcount directly.
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="footer-note">Sources: Mordor Intelligence — MEA Management Consulting Services Market (Jan 2026) · ConsultingQuest — GCC Consulting Market 2025 · TechSci Research — MEA Digital Transformation Consulting Market · LinkedIn Top Companies KSA &amp; UAE 2025 · Asanify — Hiring DT Consultants in Saudi Arabia 2025. All figures are indicative ranges for internal planning purposes only.</div>
+    <div class="footer-date">April 2026 &nbsp;·&nbsp; Four Principles Talent Acquisition</div>
+  </div>
+
+</div>
+<script>
+const sc='#1D9E75',mg='#185FA5',ad='#BA7517';
+const scA='rgba(29,158,117,0.2)',mgA='rgba(24,95,165,0.2)',adA='rgba(186,117,23,0.2)';
+Chart.defaults.font.family="'DM Sans',sans-serif";
+Chart.defaults.color='#4a4a46';
+
+new Chart(document.getElementById('poolChart'),{type:'bar',data:{labels:['Senior Consultant','Manager','Assoc. Director'],datasets:[{data:[1050,650,385],backgroundColor:[sc,mg,ad],borderWidth:0,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' ~'+c.parsed.y+' candidates'}}},scales:{y:{beginAtZero:true,grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:11}}},x:{grid:{display:false},ticks:{font:{size:11}}}}}});
+
+new Chart(document.getElementById('activeChart'),{type:'bar',data:{labels:['Senior Consultant','Manager','Assoc. Director'],datasets:[{label:'Total addressable',data:[1050,650,385],backgroundColor:[scA,mgA,adA],borderColor:[sc,mg,ad],borderWidth:1,borderRadius:4},{label:'Est. active movers',data:[180,110,50],backgroundColor:[sc,mg,ad],borderWidth:0,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.dataset.label+': ~'+c.parsed.y}}},scales:{y:{beginAtZero:true,grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:11}}},x:{grid:{display:false},ticks:{font:{size:11}}}}}});
+
+new Chart(document.getElementById('geoChart'),{type:'bar',data:{labels:['Saudi Arabia','UAE','Egypt','Levant'],datasets:[{label:'Senior Consultant',data:[425,350,165,110],backgroundColor:sc,borderWidth:0,borderRadius:3},{label:'Manager',data:[250,210,105,85],backgroundColor:mg,borderWidth:0,borderRadius:3},{label:'Assoc. Director',data:[140,130,63,53],backgroundColor:ad,borderWidth:0,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.dataset.label+': ~'+c.parsed.y}}},scales:{y:{beginAtZero:true,grid:{color:'rgba(0,0,0,0.05)'},ticks:{font:{size:11}}},x:{grid:{display:false},ticks:{font:{size:11}}}}}});
+</script>
+</body>
+</html>
